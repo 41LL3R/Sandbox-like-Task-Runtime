@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
   ci:
@@ -15,7 +17,12 @@ jobs:
           go-version-file: go.mod
 
       - name: Format
-        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
 
       - name: Vet
         run: go vet ./...
@@ -23,5 +30,12 @@ jobs:
       - name: Build
         run: go build ./...
 
-      - name: Test
-        run: go test ./...
+      - name: Check Docker daemon
+        run: docker info --format '{{.ServerVersion}}'
+
+      - name: Run unit and integration tests with coverage
+        run: go test -race -v -tags=integration -count=1 -coverpkg=./... -covermode=atomic -coverprofile=coverage.out ./...
+
+      - name: Report coverage
+        shell: bash
+        run: go tool cover -func=coverage.out | tail -n 1
