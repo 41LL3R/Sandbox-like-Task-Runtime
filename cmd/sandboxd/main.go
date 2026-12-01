@@ -28,6 +28,7 @@ func main() {
 		pullTimeout    = flag.Duration("pull-timeout", 10*time.Minute, "таймаут скачивания образа")
 		maxLogBytes    = flag.Int("max-log-bytes", 1<<20, "сколько байт stdout и stderr хранить на запуск")
 		debug          = flag.Bool("debug", false, "подробные логи (в том числе каждый HTTP-запрос)")
+		resultsDir     = flag.String("results-dir", "", "куда сохранять результаты задач (пусто — не сохранять)")
 	)
 	flag.Parse()
 
@@ -70,6 +71,7 @@ func main() {
 		QueueSize:      100,
 		DefaultTimeout: *defaultTimeout,
 		CleanupTimeout: 30 * time.Second,
+		ResultsDir:     *resultsDir,
 	}, st, be, log)
 	pool.Start(ctx)
 

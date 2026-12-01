@@ -28,6 +28,8 @@ type Config struct {
 	DefaultTimeout time.Duration
 	// CleanupTimeout — сколько ждать остановки и удаления контейнера.
 	CleanupTimeout time.Duration
+	// ResultsDir — директория для сохранения результатов завершённых запусков.
+	ResultsDir string
 }
 
 type Pool struct {
@@ -211,6 +213,18 @@ func (p *Pool) execute(ctx context.Context, id string) {
 	}
 
 	p.finish(id, exitCode, reason, logs, outputValues, outputFiles)
+
+	if p.cfg.ResultsDir != "" {
+		if saved, err := p.store.Get(id); err == nil {
+			if path, err := saveResult(p.cfg.ResultsDir, saved); err != nil {
+				log.Error("failed to save result", "err", err)
+			} else {
+				log.Info("result saved", "path", path)
+			}
+		} else {
+			log.Error("cannot reload run for saving", "err", err)
+		}
+	}
 	log.Info("run finished", "exit_code", status.Code, "error", reason)
 }
 
