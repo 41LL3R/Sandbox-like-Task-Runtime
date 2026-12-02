@@ -136,5 +136,13 @@ func (b *Backend) GetOutputs(
 	containerID string,
 	outputs backend.OutputsSpec,
 ) (map[string]string, map[string][]byte, error) {
-	return nil, nil, nil
+	vals := make(map[string]string)
+	files := make(map[string][]byte)
+	for _, v := range outputs.Values {
+		vals[v] = "fake-value"
+	}
+	for _, f := range outputs.Files {
+		files[f] = []byte("fake-file-content")
+	}
+	return vals, files, nil
 }

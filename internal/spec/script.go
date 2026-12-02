@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// BuildScript превращает последовательность шагов в POSIX-shell-скрипт.
+// BuildScript превращает последовательность шагов в shell-скрипт.
 //
 //	#!/bin/sh
 //	set -e
@@ -26,6 +26,9 @@ func BuildScript(steps []Step, outputValues []string) string {
 	b.Grow(64 + 32*len(steps))
 	b.WriteString("#!/bin/sh\n")
 	b.WriteString("set -e\n")
+
+	b.WriteString("\nmkdir -p /tmp/sandbox-outputs\n")
+
 	n := len(steps)
 	for i, s := range steps {
 		fmt.Fprintf(&b, "\necho '=== step %d/%d: %s'\n", i+1, n, escapeForSingleQuote(s.Name))
@@ -34,8 +37,6 @@ func BuildScript(steps []Step, outputValues []string) string {
 			b.WriteString("\n")
 		}
 	}
-
-	b.WriteString("\nmkdir -p /tmp/sandbox-outputs\n")
 
 	for _, name := range outputValues {
 		fmt.Fprintf(&b,

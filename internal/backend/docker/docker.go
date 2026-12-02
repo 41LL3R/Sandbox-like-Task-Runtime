@@ -12,7 +12,7 @@ import (
 	"io"
 	"log/slog"
 	"math"
-	"path"
+	"strings"
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
@@ -313,8 +313,10 @@ func (b *Backend) putFile(
 
 	tw := tar.NewWriter(&buf)
 
+	tarPath := strings.TrimPrefix(file.Path, "/")
+
 	header := &tar.Header{
-		Name: path.Base(file.Path),
+		Name: tarPath,
 		Mode: 0644,
 		Size: int64(len(file.Content)),
 	}
@@ -335,7 +337,7 @@ func (b *Backend) putFile(
 		ctx,
 		containerID,
 		client.CopyToContainerOptions{
-			DestinationPath: path.Dir(file.Path),
+			DestinationPath: "/",
 			Content:         bytes.NewReader(buf.Bytes()),
 		},
 	)
